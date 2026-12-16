@@ -8,20 +8,26 @@ on:
 jobs:
   python:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - name: LibreOffice >= 24.8 (LET/FILTER/XLOOKUP)
+        timeout-minutes: 12
         run: |
+          sudo rm -f /var/lib/man-db/auto-update
+          echo 'man-db man-db/auto-update boolean false' | sudo debconf-set-selections
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -t noble-backports libreoffice-calc-nogui
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            -o Dpkg::Options::=--force-confnew -t noble-backports libreoffice-calc-nogui
           soffice --version
       - run: pip install -e ".[test]"
       - run: python -m pytest
 
   js:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,6 +42,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [python, js]
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
