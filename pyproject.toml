@@ -1,0 +1,13 @@
+[project]
+name = "sudsandsums"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["pyyaml", "jsonschema", "openpyxl"]
+
+[project.optional-dependencies]
+test = ["pytest", "hypothesis"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

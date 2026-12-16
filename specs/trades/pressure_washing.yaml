@@ -1,0 +1,53 @@
+trade: pressure_washing
+label: Pressure Washing & Soft Wash
+version: 0.1.0
+job_types:
+  - id: flat_concrete
+    label: Flat concrete (driveway, patio, sidewalk)
+    unit: sqft
+    base_rate: null            # set by field reviewers
+    test_only_rate: 700
+    material_cost_per_unit: 0.02
+    setup_minutes: 20
+  - id: house_soft_wash
+    label: House wash (soft wash)
+    unit: sqft
+    base_rate: null
+    test_only_rate: 900
+    material_cost_per_unit: 0.03
+    setup_minutes: 30
+  - id: roof_soft_wash
+    label: Roof soft wash
+    unit: sqft
+    base_rate: null
+    test_only_rate: 600
+    material_cost_per_unit: 0.05
+    setup_minutes: 40
+  - id: wood_deck
+    label: Wood deck or fence
+    unit: sqft
+    base_rate: null
+    test_only_rate: 300
+    material_cost_per_unit: 0.04
+    setup_minutes: 15
+modifiers:
+  - id: condition
+    label: Condition
+    applies_to: [flat_concrete, house_soft_wash, roof_soft_wash, wood_deck]
+    options:
+      - {id: light, label: Light dirt, factor: 1.0}
+      - {id: heavy, label: Heavy stains or mildew, factor: null, test_only_factor: 1.35}
+  - id: stories
+    label: Stories
+    applies_to: [house_soft_wash, roof_soft_wash]
+    options:
+      - {id: one, label: 1 story, factor: 1.0}
+      - {id: two, label: 2 stories, factor: null, test_only_factor: 1.25}
+      - {id: three, label: 3 stories, factor: null, test_only_factor: 1.5}
+addons:
+  - {id: oil_stain, label: Oil stain treatment, minutes: 20, cost: 6.0}
+  - {id: gutter_face, label: Gutter face brightening, minutes: 45, cost: 8.0}
+quote_fields: [job_type, units, condition, stories, crew_size, travel_minutes]
+calculator:
+  job_types: [flat_concrete, house_soft_wash]
+  modifiers: [condition, stories]

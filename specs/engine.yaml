@@ -1,0 +1,19 @@
+# Global engine parameters shared by all trades.
+# Starting values approved 2026-12-16; field reviewers may revise them.
+calibration:
+  prior_strength_k: 5          # base-rate weight, in effective jobs
+  z: 0.84                      # ~80% one-sided
+  delta_max: 0.25              # cap on confidence margin
+  past_weight: 0.5             # weight of a job entered from memory
+  window: 30                   # most recent valid jobs per segment
+  mad_k: 3.0                   # outlier threshold in scaled MADs
+  mad_scale: 1.4826
+  mad_floor_pct: 0.05           # MAD never below 5% of the median (identical rows)
+  min_n_filter: 5              # outlier filter only from this many rows
+  min_neff_margin: 3           # no margin below this n_eff
+  calibrated_neff: 5           # label "Calibrated" from this n_eff
+  segment_fallback_neff: 3     # below this, pool all crew sizes of the job type
+pricing:
+  round_to: 5                  # round recommended price up to this many dollars
+  range_pct: 0.15              # calculator range: rate x (1 +/- range_pct)
+crew_buckets: [1, 2, 3]        # 3 means "3+"

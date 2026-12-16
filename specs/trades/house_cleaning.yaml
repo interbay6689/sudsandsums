@@ -1,0 +1,60 @@
+trade: house_cleaning
+label: House Cleaning
+version: 0.1.0
+job_types:
+  - id: standard_clean
+    label: Standard clean
+    unit: sqft
+    base_rate: null            # set by field reviewers
+    test_only_rate: 500
+    material_cost_per_unit: 0.005
+    setup_minutes: 10
+  - id: deep_clean
+    label: Deep clean
+    unit: sqft
+    base_rate: null
+    test_only_rate: 320
+    material_cost_per_unit: 0.008
+    setup_minutes: 15
+  - id: move_out
+    label: Move-out clean
+    unit: sqft
+    base_rate: null
+    test_only_rate: 280
+    material_cost_per_unit: 0.01
+    setup_minutes: 15
+  - id: bathroom
+    label: Bathroom (each)
+    unit: room
+    base_rate: null
+    test_only_rate: 2.0
+    material_cost_per_unit: 1.5
+    setup_minutes: 0
+modifiers:
+  - id: condition
+    label: Home condition
+    applies_to: [standard_clean, deep_clean, move_out, bathroom]
+    options:
+      - {id: tidy, label: Tidy, factor: 1.0}
+      - {id: average, label: Average, factor: null, test_only_factor: 1.15}
+      - {id: heavy, label: Heavy buildup, factor: null, test_only_factor: 1.4}
+  - id: first_clean
+    label: First clean for this client
+    applies_to: [standard_clean, bathroom]
+    options:
+      - {id: "no", label: Repeat visit, factor: 1.0}
+      - {id: "yes", label: First visit, factor: null, test_only_factor: 1.3}
+  - id: pets
+    label: Pets in home
+    applies_to: [standard_clean, deep_clean, move_out]
+    options:
+      - {id: none, label: No pets, factor: 1.0}
+      - {id: some, label: Pets, factor: null, test_only_factor: 1.1}
+addons:
+  - {id: oven, label: Inside oven, minutes: 30, cost: 1.0}
+  - {id: fridge, label: Inside fridge, minutes: 30, cost: 1.0}
+  - {id: interior_windows, label: Interior windows, minutes: 45, cost: 0.5}
+quote_fields: [job_type, units, condition, pets, crew_size, travel_minutes]
+calculator:
+  job_types: [standard_clean, deep_clean, move_out]
+  modifiers: [condition, pets]
