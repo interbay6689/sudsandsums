@@ -1,0 +1,135 @@
+---
+import type { TradeMeta } from "../data/catalog";
+
+interface Props { trade: TradeMeta }
+const { trade } = Astro.props;
+const spec = trade.spec;
+const jobs = spec.jobTypes.filter((j) => spec.calculator.jobTypes.includes(j.id));
+const mods = spec.modifiers.filter((m) => spec.calculator.modifiers.includes(m.id));
+const unitLabel: Record<string, string> = { sqft: "Square feet", pane: "Panes", room: "Rooms" };
+---
+<section class="calc" data-calc data-trade={spec.trade}>
+  <form class="card" data-form novalidate>
+    <div class="field">
+      <label for="job">Job type</label>
+      <select id="job" name="job">
+        {jobs.map((j) => <option value={j.id} data-unit={j.unit}>{j.label}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="units" data-unit-label>{unitLabel[jobs[0].unit]}</label>
+      <input id="units" name="units" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 1200" />
+      <span class="small muted">{trade.unitHelp}</span>
+    </div>
+    {mods.map((m) => (
+      <div class="field" data-mod={m.id} data-applies={m.appliesTo.join(" ")}>
+        <label for={`mod-${m.id}`}>{m.label}</label>
+        <select id={`mod-${m.id}`} name={`mod-${m.id}`}>
+          {m.options.map((o) => <option value={o.id}>{o.label}</option>)}
+        </select>
+      </div>
+    ))}
+    <div class="row-2">
+      <div class="field">
+        <label for="crew">Crew size</label>
+        <select id="crew" name="crew"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      </div>
+      <div class="field">
+        <label for="travel">Travel minutes (round trip)</label>
+        <input id="travel" name="travel" type="number" inputmode="numeric" min="0" value="30" />
+      </div>
+    </div>
+    <details>
+      <summary>Your costs (optional)</summary>
+      <p class="small muted">Defaults are typical starting points. Put in your own numbers for a quote you can trust.</p>
+      <div class="row-2">
+        <div class="field"><label for="wage">Hourly wage ($)</label><input id="wage" name="wage" type="number" step="any" value="20" /></div>
+        <div class="field"><label for="burden">Payroll taxes &amp; insurance (%)</label><input id="burden" name="burden" type="number" step="any" value="15" /></div>
+        <div class="field"><label for="overhead">Monthly overhead ($)</label><input id="overhead" name="overhead" type="number" step="any" value="800" /></div>
+        <div class="field"><label for="hours">Billable hours / month</label><input id="hours" name="hours" type="number" step="any" value="120" /></div>
+        <div class="field"><label for="margin">Target profit margin (%)</label><input id="margin" name="margin" type="number" step="any" value="35" /></div>
+        <div class="field"><label for="minimum">Job minimum ($)</label><input id="minimum" name="minimum" type="number" step="any" value="150" /></div>
+        <div class="field"><label for="vehicle">Vehicle cost per mile ($)</label><input id="vehicle" name="vehicle" type="number" step="any" value="0.70" /></div>
+        <div class="field"><label for="mpm">Miles per travel minute</label><input id="mpm" name="mpm" type="number" step="any" value="0.5" /></div>
+      </div>
+    </details>
+  </form>
+
+  <aside class="card result" aria-live="polite">
+    <div data-empty class="empty">Enter the {unitLabel[jobs[0].unit].toLowerCase()} to see a price.</div>
+    <div data-out hidden>
+      <div class="small muted">Suggested price range</div>
+      <div class="big num" data-range></div>
+      <dl>
+        <dt>Price at base production rate</dt><dd data-price></dd>
+        <dt>Your profit per hour at that price</dt><dd data-pih></dd>
+        <dt>Hours on site</dt><dd data-hours></dd>
+        <dt>Job cost (labor, supplies, travel, overhead)</dt><dd data-cost></dd>
+      </dl>
+      <p class="note">The range assumes your crew works 15% faster or slower than the base rate.
+        <a href={`/tools/${trade.slug}-pro/`}>The Pro workbook</a> learns your real speed from your own jobs and narrows it.</p>
+      <div class="no-print"><button type="button" class="btn btn-ghost" data-print>Save as PDF</button></div>
+    </div>
+  </aside>
+</section>
+
+<script>
+  import { baseRates, priceQuote, priceRange, type TradeSpec } from "@calc/engine";
+  import * as specs from "@calc/generated";
+
+  const all = Object.values(specs) as TradeSpec[];
+  const money = (x: number, d = 0) =>
+    x.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: d, maximumFractionDigits: d });
+  const units: Record<string, string> = { sqft: "Square feet", pane: "Panes", room: "Rooms" };
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-calc]")) {
+    const spec = all.find((s) => s.trade === root.dataset.trade)!;
+    const form = root.querySelector<HTMLFormElement>("[data-form]")!;
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const num = (name: string) => {
+      const v = parseFloat((form.elements.namedItem(name) as HTMLInputElement).value);
+      return Number.isFinite(v) ? v : 0;
+    };
+
+    function update() {
+      const jobSel = form.elements.namedItem("job") as HTMLSelectElement;
+      const job = jobSel.value;
+      const unit = jobSel.selectedOptions[0].dataset.unit ?? "sqft";
+      $("[data-unit-label]").textContent = units[unit];
+      const modifiers: Record<string, string> = {};
+      for (const el of root.querySelectorAll<HTMLElement>("[data-mod]")) {
+        const applies = (el.dataset.applies ?? "").split(" ").includes(job);
+        el.hidden = !applies;
+        if (applies) modifiers[el.dataset.mod!] = (el.querySelector("select") as HTMLSelectElement).value;
+      }
+      const setup = {
+        wage: num("wage"), burden: num("burden") / 100, vehiclePerMile: num("vehicle"),
+        overheadMonthly: num("overhead"), billableHoursMonthly: num("hours"),
+        targetMargin: Math.min(num("margin"), 95) / 100, jobMinimum: num("minimum"), minProfitPerHour: 0,
+      };
+      const travel = num("travel");
+      const quote = {
+        lines: [{ jobType: job, units: num("units"), modifiers }],
+        crewSize: Math.max(1, Math.round(num("crew"))),
+        travelMinutes: travel,
+        travelMiles: travel * num("mpm"),
+      };
+      const rates = baseRates(spec);
+      const r = priceQuote(spec, setup, quote, rates);
+      const range = priceRange(spec, setup, quote, rates);
+      $("[data-empty]").toggleAttribute("hidden", !!r);
+      $("[data-out]").toggleAttribute("hidden", !r);
+      if (!r || !range) return;
+      $("[data-range]").textContent = range[0] === range[1] ? money(range[0]) : `${money(range[0])}–${money(range[1])}`;
+      $("[data-price]").textContent = money(r.price);
+      $("[data-pih]").textContent = money(r.profitPerHour, 2);
+      $("[data-hours]").textContent = r.onsiteHours.toFixed(1);
+      $("[data-cost]").textContent = money(r.cost, 2);
+    }
+
+    form.addEventListener("input", update);
+    form.addEventListener("change", update);
+    $("[data-print]").addEventListener("click", () => window.print());
+    update();
+  }
+</script>

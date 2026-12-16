@@ -1,0 +1,19 @@
+---
+import Base from "../../layouts/Base.astro";
+import { TRADES } from "../../data/catalog";
+---
+<Base title="Free Cleaning Business Price Calculators | Suds & Sums"
+      description="Free price calculators for house cleaning, pressure washing and window cleaning. See a price range and your profit per hour. No sign-up.">
+  <section class="hero wrap">
+    <h1>Free price calculators</h1>
+    <p class="lead">No sign-up. Each calculator shows a price range, your profit per hour and the assumptions behind it.</p>
+  </section>
+  <section class="wrap grid grid-3">
+    {TRADES.map((t) => (
+      <a class="card" href={`/calculators/${t.slug}/`} style="text-decoration:none;color:inherit">
+        <h3>{t.calcTitle}</h3>
+        <p class="muted">{t.calcIntro}</p>
+      </a>
+    ))}
+  </section>
+</Base>

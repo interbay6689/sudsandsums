@@ -1,0 +1,46 @@
+---
+import Base from "../../layouts/Base.astro";
+import Calculator from "../../components/Calculator.astro";
+import { TRADES, PRICES, type TradeMeta } from "../../data/catalog";
+
+export function getStaticPaths() {
+  return TRADES.map((t) => ({ params: { trade: t.slug }, props: { trade: t } }));
+}
+const { trade } = Astro.props as { trade: TradeMeta };
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebApplication", name: trade.calcTitle, applicationCategory: "BusinessApplication",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
+    { "@type": "FAQPage", mainEntity: trade.faq.map(([q, a]) => ({
+      "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+  ],
+};
+---
+<Base title={`${trade.calcTitle} (Free) | Suds & Sums`} description={trade.calcIntro} schema={schema}>
+  <section class="hero wrap">
+    <h1>{trade.calcTitle}</h1>
+    <p class="lead">{trade.calcIntro}</p>
+  </section>
+  <section class="wrap">
+    <Calculator trade={trade} />
+  </section>
+  <section class="wrap">
+    <h2>How the price is calculated</h2>
+    <ol>
+      <li><b>Hours:</b> units ÷ production rate, adjusted for condition and other settings, divided by crew size, plus setup time.</li>
+      <li><b>Cost:</b> paid crew hours including travel × wage and payroll costs, plus supplies, vehicle miles and a share of your monthly overhead.</li>
+      <li><b>Price:</b> cost ÷ (1 − your target margin), raised to your job minimum if lower, rounded up to the next $5.</li>
+    </ol>
+    <p>The formulas and the checks behind them are on <a href="/how-we-test/">How we test</a>.</p>
+    <h2>Questions</h2>
+    {trade.faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    <div class="card" style="margin-top:24px">
+      <h3>Quote from your own numbers, not ours</h3>
+      <p>The {trade.name} workbooks run the same model in Excel or Google Sheets, with your costs saved and a quote sheet for the client.
+         Pro adds Calibrated Quoting: it learns your real production speed from your job log.</p>
+      <p><a class="btn btn-cta" href={`/tools/${trade.slug}-pro/`}>See {trade.name} Pro, ${PRICES.pro}</a>
+         <a class="btn btn-ghost" href={`/tools/${trade.slug}-core/`}>Core, ${PRICES.core}</a></p>
+    </div>
+  </section>
+</Base>

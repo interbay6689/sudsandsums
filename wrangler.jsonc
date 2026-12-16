@@ -1,0 +1,19 @@
+{
+  // Cloudflare Worker: static site (site/dist) + /api routes (stage 4).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "www",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "site/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": true
+  },
+  "vars": {
+    "SITE_URL": "https://www.sudsandsums.workers.dev",
+    "CHECKOUT_PROVIDER": "mock"
+  }
+}

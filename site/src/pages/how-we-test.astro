@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import { QUALITY } from "../data/catalog";
+---
+<Base title="How We Test | Suds & Sums" description="How every Suds & Sums workbook and calculator is checked against a single reference model before release.">
+  <section class="hero wrap">
+    <h1>How we test</h1>
+    <p class="lead">Every number you see comes from one written model. The workbooks and the calculators are checked against it automatically on every change.</p>
+  </section>
+  <section class="wrap">
+    <table class="data num">
+      <thead><tr><th>Check</th><th>What it compares</th><th>Cases</th></tr></thead>
+      <tbody>
+        <tr><td>Model properties</td><td>Price never below your job minimum, always rounded up, grows with job size; calibration margin never above 25%</td><td>{QUALITY.engineTests} tests, hundreds of random inputs each</td></tr>
+        <tr><td>Workbook parity</td><td>Every output cell of every workbook, recalculated by a spreadsheet engine, against the model</td><td>{QUALITY.workbookCases}</td></tr>
+        <tr><td>Google Sheets</td><td>A full Pro workbook per trade converted to Google Sheets: quotes and all calibration segments</td><td>{QUALITY.sheetsTrades} trades</td></tr>
+        <tr><td>Calculator parity</td><td>The free web calculators against the model</td><td>{QUALITY.calculatorCases}</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">As of {QUALITY.asOf}.</p>
+    <h2>What tests can't prove</h2>
+    <p>Tests prove the math is computed correctly. They don't prove the starting production rates fit your business. That's why base rates are reviewed by working operators in each trade before release, every rate is editable, and Pro replaces the base rate with your own measured speed as you log jobs.</p>
+    <h2>The model</h2>
+    <p>Hours = units × condition factors ÷ production rate ÷ crew + setup. Cost = paid crew hours (including travel) × wage and payroll costs + supplies + vehicle miles + overhead share. Price = cost ÷ (1 − target margin), never below your job minimum, rounded up to $5.</p>
+    <p>Calibration (Pro): your recent jobs become a measured rate (median of the last 30, outliers beyond 3 scaled MADs removed), blended with the base rate with a weight of 5 jobs, then reduced slightly when your jobs vary a lot. Ten past jobs entered from your calendar count as five live jobs.</p>
+  </section>
+</Base>

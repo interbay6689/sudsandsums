@@ -420,7 +420,8 @@ class Book:
             for b in (1, 2, 3):
                 ws[f"A{r}"] = f'{j.id}|{b}'
                 ws[f"B{r}"] = j.label
-                ws[f"C{r}"] = "3+" if b == 3 else b
+                ws[f"C{r}"] = "3+" if b == 3 else str(b)
+                ws[f"C{r}"].alignment = Alignment(horizontal="center")
                 ws[f"W{r}"] = j.id
                 ws[f"D{r}"] = f(f"XLOOKUP(W{r},Setup_JobId,Setup_R0)")
                 block(r, "Log_SegKey", f"A{r}", "Log_InWinSeg", "Log_DevSeg", "E", "F", "G", "H", "I")
@@ -449,6 +450,9 @@ class Book:
         for c in ("A", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "R", "W"):
             ws.column_dimensions[c].hidden = True
         ws.column_dimensions["B"].width = 34
+        ws.column_dimensions["V"].width = 13
+        for c in "OPQSTU":
+            ws.column_dimensions[c].width = 11
 
     # ---------- Quote Sheet + Start Here ----------
     def sheet_quote_doc(self):

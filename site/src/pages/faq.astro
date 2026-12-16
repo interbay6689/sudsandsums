@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+const faq: [string, string][] = [
+  ["Do I need Excel?", "You need Excel 2021, Excel for Microsoft 365, or a free Google account for Google Sheets. Excel 2019 and earlier are not supported."],
+  ["Is this a subscription?", "No. One-time purchase per workbook."],
+  ["How do I get the file?", "Right after payment you get a download page and a receipt with a link to it. The Google Sheets version opens with a 'Make a copy' link."],
+  ["What is Calibrated Quoting?", "Pro learns how fast your crew works from the jobs you log (minutes on site, crew size, units) and uses that speed for the next quote instead of a generic rate."],
+  ["Can I edit the formulas?", "Each purchase includes a locked file, where inputs are open and formulas are protected from accidental edits, and an unlocked copy."],
+  ["Refunds?", "Full refund within 14 days, no questions. See the refund policy."],
+  ["Is this tax or financial advice?", "No. The tools estimate prices from the numbers you enter."],
+];
+---
+<Base title="FAQ | Suds & Sums" description="Answers about the Suds & Sums pricing workbooks and calculators.">
+  <section class="hero wrap"><h1>Frequently asked questions</h1></section>
+  <section class="wrap">{faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}</section>
+</Base>

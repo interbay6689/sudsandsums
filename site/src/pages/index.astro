@@ -1,0 +1,42 @@
+---
+import Base from "../layouts/Base.astro";
+import { TRADES, QUALITY, PRICES } from "../data/catalog";
+---
+<Base title="Suds & Sums: Pricing & Profit Tools for Cleaning Businesses"
+      description="Free price calculators and Excel / Google Sheets workbooks for house cleaning, pressure washing and window cleaning. Know your profit before you quote.">
+  <section class="hero wrap">
+    <span class="badge">For house cleaning, pressure washing &amp; window cleaning</span>
+    <h1>Know your profit before you quote.</h1>
+    <p class="lead">Free calculators that show what a job pays per hour, and workbooks that learn how fast your crew really works, so the next quote is closer than the last.</p>
+    <p><a class="btn btn-cta" href="/calculators/">Try a free calculator</a> <a class="btn btn-ghost" href="/tools/">See the workbooks</a></p>
+    <div class="trust">
+      <span><b>{QUALITY.workbookCases}</b> automated checks on every workbook</span>
+      <span><b>One-time purchase</b>, no subscription</span>
+      <span><b>14-day</b> refund, no questions</span>
+      <span>Works in <b>Excel 2021/365</b> and <b>Google Sheets</b></span>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Pick your trade</h2>
+    <div class="grid grid-3">
+      {TRADES.map((t) => (
+        <div class="card">
+          <h3>{t.name}</h3>
+          <p class="muted">{t.calcIntro}</p>
+          <p><a href={`/calculators/${t.slug}/`}>Open the free calculator →</a></p>
+          <p class="small"><a href={`/tools/${t.slug}-core/`}>Core ${PRICES.core}</a> · <a href={`/tools/${t.slug}-pro/`}>Pro ${PRICES.pro}</a></p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Your next quote gets smarter with every completed job</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>1. Quote</h3><p>Enter the job: square feet or panes, condition, crew. Get a price, your job minimum and profit per hour.</p></div>
+      <div class="card"><h3>2. Log</h3><p>After the job, log minutes on site. Thirty seconds. You can also enter past jobs from your calendar.</p></div>
+      <div class="card"><h3>3. Calibrate</h3><p>Pro turns your log into your own production rate per job type and crew size, and the next quote uses it.</p></div>
+    </div>
+  </section>
+</Base>

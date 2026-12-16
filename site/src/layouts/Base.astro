@@ -1,0 +1,60 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  schema?: object;
+}
+const { title, description, schema } = Astro.props;
+const staging = !Astro.site || Astro.site.hostname.endsWith("workers.dev");
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {staging && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body>
+    {staging && <div class="staging">Preview site. Production rates are placeholders until field review, and checkout is not open yet.</div>}
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" width="34" height="34" alt="" />
+          <div><strong>Suds &amp; Sums</strong><span>Pricing &amp; Profit Tools for Cleaning Businesses</span></div>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="/calculators/">Calculators</a>
+          <a href="/tools/">Workbooks</a>
+          <a href="/how-we-test/">How we test</a>
+          <a href="/faq/">FAQ</a>
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <nav aria-label="Footer">
+          <a href="/about/">About</a>
+          <a href="/faq/">FAQ</a>
+          <a href="/refunds/">Refunds</a>
+          <a href="/terms/">Terms</a>
+          <a href="/privacy/">Privacy</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+        <p class="small">Know your profit before you quote. These tools estimate prices from your inputs. They are not tax, legal or financial advice.</p>
+        <p class="small">© {new Date().getFullYear()} Suds &amp; Sums</p>
+      </div>
+    </footer>
+  </body>
+</html>

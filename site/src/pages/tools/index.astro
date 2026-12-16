@@ -1,0 +1,28 @@
+---
+import Base from "../../layouts/Base.astro";
+import { TRADES, PRICES, CORE_FEATURES, PRO_FEATURES } from "../../data/catalog";
+---
+<Base title="Pricing Workbooks for Cleaning Businesses | Suds & Sums"
+      description="Excel and Google Sheets pricing workbooks for house cleaning, pressure washing and window cleaning. One-time purchase. Core from $29, Pro with Calibrated Quoting $49.">
+  <section class="hero wrap">
+    <h1>Pricing workbooks</h1>
+    <p class="lead">One-time purchase. Excel 2021/365 and Google Sheets. 14-day refund, no questions.</p>
+  </section>
+  <section class="wrap grid grid-2">
+    <div class="card"><h3>Core · ${PRICES.core} per trade</h3><ul class="check">{CORE_FEATURES.map((f) => <li>{f}</li>)}</ul></div>
+    <div class="card"><h3>Pro · ${PRICES.pro} per trade</h3><ul class="check">{PRO_FEATURES.map((f) => <li>{f}</li>)}</ul></div>
+  </section>
+  <section class="wrap">
+    <table class="data" style="margin-top:24px">
+      <thead><tr><th>Trade</th><th>Core</th><th>Pro</th></tr></thead>
+      <tbody>
+        {TRADES.map((t) => (
+          <tr><td>{t.name}</td>
+              <td><a href={`/tools/${t.slug}-core/`}>Core ${PRICES.core}</a></td>
+              <td><a href={`/tools/${t.slug}-pro/`}>Pro ${PRICES.pro}</a></td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="small muted">Bundles of all three trades (Core ${PRICES["bundle-core"]}, Pro ${PRICES["bundle-pro"]}) open once every trade has passed field review.</p>
+  </section>
+</Base>

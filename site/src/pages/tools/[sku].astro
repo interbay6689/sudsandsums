@@ -1,0 +1,60 @@
+---
+import Base from "../../layouts/Base.astro";
+import { PRODUCTS, CORE_FEATURES, PRO_FEATURES, PRICES, type Product } from "../../data/catalog";
+
+export function getStaticPaths() {
+  return PRODUCTS.map((p) => ({ params: { sku: p.sku }, props: { product: p } }));
+}
+const { product } = Astro.props as { product: Product };
+const t = product.trade;
+const pro = product.edition === "pro";
+const features = pro ? PRO_FEATURES : CORE_FEATURES;
+const shots = pro
+  ? [[`/img/${t.slug}-pro-quote.webp`, "Quote at the curb: price, profit per hour and walk-away price"],
+     [`/img/${t.slug}-pro-calibration.webp`, "Calibration: your production rate per job type and crew size, from your own job log"]]
+  : [[`/img/${t.slug}-core-quote.webp`, "Quote at the curb: six fields, one price"]];
+const schema = {
+  "@context": "https://schema.org", "@type": "Product", name: product.title,
+  description: `${t.name} pricing workbook for Excel and Google Sheets.`,
+  offers: { "@type": "Offer", price: String(product.price), priceCurrency: "USD", availability: "https://schema.org/PreOrder" },
+};
+---
+<Base title={`${product.title} for Excel & Google Sheets | Suds & Sums`}
+      description={`${product.title}: ${pro ? "Calibrated Quoting that learns your real job times, walk-away price and profit by client." : "a pricing model built for the trade, quote at the curb and a printable client quote."} One-time $${product.price}.`}
+      schema={schema}>
+  <section class="hero wrap grid grid-2" style="align-items:start">
+    <div>
+      {pro && <span class="badge">Calibrated Quoting</span>}
+      <h1>{product.title}</h1>
+      <p class="lead">{pro
+        ? "Your next quote gets smarter with every completed job. Pro learns how fast your crew really works and prices from that."
+        : "Quote any job in under a minute, with your own costs, your job minimum and your profit per hour on screen."}</p>
+      <p class="price num">${product.price} <span class="small muted">one-time</span></p>
+      <p><button class="btn btn-cta" type="button" disabled aria-disabled="true">Checkout opens at launch</button></p>
+      <p class="small muted">Excel 2021 or 365, or Google Sheets. Download right after purchase. 14-day refund, no questions.</p>
+    </div>
+    <div class="grid">
+      {shots.map(([src, cap]) => (
+        <figure><img src={src} alt={cap} loading="lazy" width="900" height="560" /><figcaption>{cap}. Real screenshot of the workbook.</figcaption></figure>
+      ))}
+    </div>
+  </section>
+  <section class="wrap">
+    <h2>What's included</h2>
+    <ul class="check">{features.map((f) => <li>{f}</li>)}</ul>
+    {pro && (
+      <>
+        <h2>How calibration works</h2>
+        <p>Every job you log becomes a measured production rate: units per person-hour, with setup and travel separated out. Pro takes the median of your recent jobs, drops clear outliers, and blends it with the base rate until you have enough jobs to stand on your own. The quote uses a slightly conservative rate when your jobs vary a lot, so the price protects your margin.</p>
+        <p>Enter ten past jobs from your calendar and the workbook is calibrated on day one.</p>
+      </>
+    )}
+    {!pro && <p>Want quotes based on how fast <em>your</em> crew works? <a href={`/tools/${t.slug}-pro/`}>{t.name} Pro</a> adds Calibrated Quoting for ${PRICES.pro}.</p>}
+    <h2>Compatibility</h2>
+    <p>Excel 2021, Excel for Microsoft 365 (Windows, Mac, web) and Google Sheets. Older Excel versions (2019 and earlier) are not supported because the workbook uses FILTER and XLOOKUP. Each purchase includes a locked file (formulas protected from accidental edits, inputs open) and an unlocked copy for advanced users.</p>
+    <h2>Questions</h2>
+    <details><summary>Is this a subscription?</summary><p>No. You pay once and keep the file, including fixes to this version.</p></details>
+    <details><summary>Can I change the production rates?</summary><p>Yes. Every base rate can be replaced with your own on the Setup tab.</p></details>
+    <details><summary>What if it doesn't fit my business?</summary><p>Email us within 14 days for a full refund. No questions.</p></details>
+  </section>
+</Base>
