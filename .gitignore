@@ -4,3 +4,4 @@ __pycache__/
 dist/
 build_out/
 *.pyc
+node_modules/
