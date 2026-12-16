@@ -96,6 +96,7 @@ const unitLabel: Record<string, string> = { sqft: "Square feet", pane: "Panes", 
       const job = jobSel.value;
       const unit = jobSel.selectedOptions[0].dataset.unit ?? "sqft";
       $("[data-unit-label]").textContent = units[unit];
+      (form.elements.namedItem("units") as HTMLInputElement).placeholder = unit === "pane" ? "e.g. 30" : "e.g. 1200";
       const modifiers: Record<string, string> = {};
       for (const el of root.querySelectorAll<HTMLElement>("[data-mod]")) {
         const applies = (el.dataset.applies ?? "").split(" ").includes(job);
