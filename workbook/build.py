@@ -17,6 +17,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 from engine.spec import ROOT, Trade, load_engine_params, load_trade
 
+from . import formulas
 from .formulas import f, round_up_price
 
 # ---- brand (approved palette) ----
@@ -529,12 +530,17 @@ class Book:
         return self.wb
 
 
-def build(trade: str, edition: str, out_dir: Path, mode: str = "test", protect=True) -> tuple[Path, Path]:
+def build(trade: str, edition: str, out_dir: Path, mode: str = "test", protect=True,
+          flavor: str = "excel") -> tuple[Path, Path]:
     t = load_trade(trade, mode)
-    b = Book(t, edition, load_engine_params())
-    wb = b.build(protect=protect)
+    formulas.FLAVOR = flavor
+    try:
+        b = Book(t, edition, load_engine_params())
+        wb = b.build(protect=protect)
+    finally:
+        formulas.FLAVOR = "excel"
     out_dir.mkdir(parents=True, exist_ok=True)
-    suffix = "" if protect else "-unlocked"
+    suffix = ("" if protect else "-unlocked") + ("-sheets" if flavor == "sheets" else "")
     xlsx = out_dir / f"{trade}-{edition}{suffix}.xlsx"
     wb.save(xlsx)
     lay = out_dir / f"{trade}-{edition}{suffix}.layout.json"
@@ -553,6 +559,8 @@ def main():
         for prot in (True, False):
             x, _ = build(a.trade, ed, Path(a.out), mode, prot)
             print(x)
+        x, _ = build(a.trade, ed, Path(a.out), mode, True, flavor="sheets")   # source of the Sheets template
+        print(x)
 
 
 if __name__ == "__main__":
