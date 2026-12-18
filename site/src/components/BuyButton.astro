@@ -1,0 +1,32 @@
+---
+// Buy button: POST /api/checkout, then go to the provider's hosted checkout.
+interface Props { sku: string; price: number }
+const { sku, price } = Astro.props;
+const test = (import.meta.env.PUBLIC_CHECKOUT_MODE ?? "mock") === "mock";
+---
+<div class="buy" data-buy={sku}>
+  <button class="btn btn-cta" type="button">Buy now, ${price}{test ? " (test checkout)" : ""}</button>
+  <p class="small err" role="alert" hidden></p>
+</div>
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>("[data-buy]")) {
+    const btn = box.querySelector("button")!;
+    const err = box.querySelector<HTMLElement>(".err")!;
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      err.hidden = true;
+      try {
+        const r = await fetch("/api/checkout", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ sku: box.dataset.buy }),
+        });
+        if (!r.ok) throw new Error(String(r.status));
+        location.href = ((await r.json()) as { url: string }).url;
+      } catch {
+        err.textContent = "Checkout didn't open. Please try again in a moment.";
+        err.hidden = false;
+        btn.disabled = false;
+      }
+    });
+  }
+</script>

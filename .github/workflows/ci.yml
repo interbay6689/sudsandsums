@@ -37,6 +37,8 @@ jobs:
       - run: npm ci && npm run build
         working-directory: site
         env: { SITE_URL: "https://www.sudsandsums.workers.dev" }
+      - run: npm ci && npx tsc -p . && npm test
+        working-directory: worker
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -47,13 +49,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -e .
       - run: npm ci && npm run build
         working-directory: site
         env: { SITE_URL: "https://www.sudsandsums.workers.dev" }
+      # Buyer files go into the private /_products/ path of the assets (the Worker blocks it publicly).
+      - run: python -m scripts.package_products
       - name: Deploy to Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: a717e451787ce0add79a348a7db2ca01
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::CLOUDFLARE_API_TOKEN secret not set; skipping deploy"; exit 0; fi
+          npx --yes wrangler@4 d1 migrations apply sudsandsums --remote
           npx --yes wrangler@4 deploy
+          # Test-only signing secret for the mock provider: generated here, never seen by anyone.
+          if ! npx --yes wrangler@4 secret list | grep -q MOCK_WEBHOOK_SECRET; then
+            openssl rand -hex 32 | npx --yes wrangler@4 secret put MOCK_WEBHOOK_SECRET
+          fi

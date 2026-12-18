@@ -1,0 +1,12 @@
+{
+  // Test-only config: same Worker, fixture assets, local D1. Mirrors ../../wrangler.jsonc bindings.
+  "name": "www-test",
+  "main": "../src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./fixtures/assets", "binding": "ASSETS", "not_found_handling": "404-page",
+              "html_handling": "auto-trailing-slash", "run_worker_first": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "test", "database_id": "00000000-0000-0000-0000-000000000000",
+                     "migrations_dir": "../../migrations" }],
+  "vars": { "SITE_URL": "https://example.com", "CHECKOUT_PROVIDER": "mock", "PRODUCT_STORE": "assets",
+            "MOCK_WEBHOOK_SECRET": "test-secret", "KIT_API_BASE": "https://kit.test/v4" }
+}

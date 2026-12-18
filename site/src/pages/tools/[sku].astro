@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import BuyButton from "../../components/BuyButton.astro";
 import { PRODUCTS, CORE_FEATURES, PRO_FEATURES, PRICES, type Product } from "../../data/catalog";
 
 export function getStaticPaths() {
@@ -30,7 +31,7 @@ const schema = {
         ? "Your next quote gets smarter with every completed job. Pro learns how fast your crew really works and prices from that."
         : "Quote any job in under a minute, with your own costs, your job minimum and your profit per hour on screen."}</p>
       <p class="price num">${product.price} <span class="small muted">one-time</span></p>
-      <p><button class="btn btn-cta" type="button" disabled aria-disabled="true">Checkout opens at launch</button></p>
+      <BuyButton sku={product.sku} price={product.price} />
       <p class="small muted">Excel 2021 or 365, or Google Sheets. Download right after purchase. 14-day refund, no questions.</p>
     </div>
     <div class="grid">

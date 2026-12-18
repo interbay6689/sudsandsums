@@ -1,0 +1,34 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Find your downloads | Suds & Sums" description="Find a past purchase with your email and order number.">
+  <section class="hero wrap">
+    <h1>Find your downloads</h1>
+    <p class="lead">Enter the email you bought with and the order number from your receipt.</p>
+  </section>
+  <section class="wrap grid grid-2" style="align-items:start">
+    <form class="card" data-lookup>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" /></div>
+      <div class="field"><label for="order">Order number</label><input id="order" name="orderId" required placeholder="SS-XXXXXXXX" autocapitalize="characters" /></div>
+      <button class="btn btn-cta" type="submit">Show my downloads</button>
+      <p class="small err" role="alert" hidden></p>
+    </form>
+    <div class="card" data-delivery hidden></div>
+  </section>
+</Base>
+<script>
+  import { renderDelivery, type DeliveryView } from "../scripts/delivery";
+  const form = document.querySelector<HTMLFormElement>("[data-lookup]")!;
+  const err = form.querySelector<HTMLElement>(".err")!;
+  const box = document.querySelector<HTMLElement>("[data-delivery]")!;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const data = Object.fromEntries(new FormData(form));
+    const r = await fetch("/api/lookup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }).catch(() => null);
+    if (r?.ok) { box.hidden = false; renderDelivery(box, (await r.json()) as DeliveryView); return; }
+    err.textContent = r?.status === 429 ? "Too many tries. Please wait an hour, or email hello@sudsandsums.com."
+      : r?.status === 404 ? "No order matches that email and order number." : "Something went wrong. Please try again.";
+    err.hidden = false;
+  });
+</script>

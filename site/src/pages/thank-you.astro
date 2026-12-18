@@ -1,0 +1,49 @@
+---
+import Base from "../layouts/Base.astro";
+const test = (import.meta.env.PUBLIC_CHECKOUT_MODE ?? "mock") === "mock";
+---
+<Base title="Thank you | Suds & Sums" description="Your downloads.">
+  <section class="hero wrap">
+    <h1>Thank you for your order</h1>
+    <p class="lead" data-msg>Confirming your payment…</p>
+  </section>
+  <section class="wrap">
+    <div class="card" data-delivery hidden></div>
+    {test && <p><button class="btn btn-ghost" type="button" data-refund hidden>Refund this order (test)</button></p>}
+    <h2>Getting started</h2>
+    <p>Open the Excel file in Excel 2021 or 365. For Google Sheets, upload the Google Sheets file to Drive and open it with Sheets.
+      Start on the <strong>Start Here</strong> tab, then fill <strong>Setup</strong> once with your own costs.</p>
+  </section>
+</Base>
+<script>
+  import { renderDelivery, type DeliveryView } from "../scripts/delivery";
+  const id = new URLSearchParams(location.search).get("checkout") ?? "";
+  const msg = document.querySelector<HTMLElement>("[data-msg]")!;
+  const box = document.querySelector<HTMLElement>("[data-delivery]")!;
+  const refund = document.querySelector<HTMLButtonElement>("[data-refund]");
+  const started = Date.now();
+
+  async function poll(): Promise<void> {
+    if (!/^[A-Za-z0-9_-]{43}$/.test(id)) { msg.textContent = "We couldn't find this checkout. Your receipt email has a link to your downloads."; return; }
+    const r = await fetch(`/api/checkout/${id}/status`).catch(() => null);
+    const v = r && r.ok ? ((await r.json()) as DeliveryView | { status: "pending" }) : null;
+    if (v && v.status !== "pending") {
+      msg.textContent = v.status === "paid" ? "Payment confirmed. Your files are ready." : "This order was refunded.";
+      box.hidden = false;
+      renderDelivery(box, v as DeliveryView);
+      if (refund) refund.hidden = v.status !== "paid";
+      return;
+    }
+    if (Date.now() - started > 90_000) {
+      msg.textContent = "Payment is taking longer than usual to confirm. Your receipt email has a link to your downloads, or email hello@sudsandsums.com.";
+      return;
+    }
+    setTimeout(poll, 1500);
+  }
+  refund?.addEventListener("click", async () => {
+    refund.disabled = true;
+    await fetch("/api/mock/refund", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ checkoutId: id }) });
+    poll();
+  });
+  poll();
+</script>

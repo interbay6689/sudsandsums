@@ -1,5 +1,5 @@
 {
-  // Cloudflare Worker: static site (site/dist) + /api routes (stage 4).
+  // Cloudflare Worker: static site (site/dist), /api, /download and the Kit outbox cron.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "www",
   "main": "worker/src/index.ts",
@@ -12,8 +12,14 @@
     "html_handling": "auto-trailing-slash",
     "run_worker_first": true
   },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "sudsandsums", "database_id": "ce0664dd-1a59-4212-9497-471c4be1d974", "migrations_dir": "migrations" }
+  ],
+  "triggers": { "crons": ["*/15 * * * *"] },
+  // Secrets (never in this file): MOCK_WEBHOOK_SECRET (CI generates), KIT_API_KEY (entered by David).
   "vars": {
     "SITE_URL": "https://www.sudsandsums.workers.dev",
-    "CHECKOUT_PROVIDER": "mock"
+    "CHECKOUT_PROVIDER": "mock",
+    "PRODUCT_STORE": "assets"
   }
 }

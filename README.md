@@ -31,3 +31,14 @@ python -m pytest                                      # requires LibreOffice >= 
 - Every formula returns a single value (no spills), and array work happens only inside FILTER, MEDIAN or SUMPRODUCT, so Excel 2021/365, Google Sheets and LibreOffice compute the same result.
 - `workbook/formulas.py` is the only code that writes formula text. The `excel` flavor adds `_xlfn.` / `_xlpm.` prefixes; the `sheets` flavor writes plain names, because Google Sheets' importer shows `#NAME?` on `_xlfn._xlws.FILTER`. The `-sheets.xlsx` build is the source of the Google Sheets template.
 - Google Sheets parity was checked on 2026-12-16: one Pro case per trade (40+ log rows), quick quote, model and all 12 calibration segments matched the reference model.
+
+## Stage 4: checkout, delivery, Kit (worker/)
+
+- `worker/src/providers/`: `CheckoutProvider` interface; `mock` until launch (`CHECKOUT_PROVIDER`). Polar/Paddle plug in here.
+- Webhook → one D1 batch (event + order + Kit outbox row). A repeated `event_id` rolls back: idempotent.
+- Delivery: `ProductStore` (`PRODUCT_STORE=assets` now: files in `site/dist/_products/`, blocked publicly by the
+  Worker; `r2` once R2 is enabled). `/download/<token>/<sku>/<file>`, 20 downloads per token, refund revokes.
+- `/api/lookup` (email + order number, 5/hour/IP), `/api/subscribe` (calc-<trade> tag), Kit v4 via `kit_outbox`,
+  retried by the cron every 15 minutes, up to 10 attempts. Without `KIT_API_KEY` rows simply wait.
+- `python -m scripts.package_products` builds the buyer files; `migrations/` holds the D1 schema.
+- Tests: `cd worker && npm test` (runs inside workerd with a real local D1).

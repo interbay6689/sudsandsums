@@ -70,6 +70,15 @@ const unitLabel: Record<string, string> = { sqft: "Square feet", pane: "Panes", 
         <a href={`/tools/${trade.slug}-pro/`}>The Pro workbook</a> learns your real speed from your own jobs and narrows it.</p>
       <div class="no-print"><button type="button" class="btn btn-ghost" data-print>Save as PDF</button></div>
     </div>
+    <form class="subscribe no-print" data-subscribe={trade.slug}>
+      <label for="sub-email" class="small"><strong>Pricing tips for {trade.name.toLowerCase()}, by email.</strong> Occasional, no spam, unsubscribe anytime.</label>
+      <div class="row-sub">
+        <input id="sub-email" name="email" type="email" required autocomplete="email" placeholder="you@company.com" />
+        <input name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+        <button class="btn btn-ghost" type="submit">Subscribe</button>
+      </div>
+      <p class="small" role="status" data-sub-msg></p>
+    </form>
   </aside>
 </section>
 
@@ -127,6 +136,16 @@ const unitLabel: Record<string, string> = { sqft: "Square feet", pane: "Panes", 
       $("[data-hours]").textContent = r.onsiteHours.toFixed(1);
       $("[data-cost]").textContent = money(r.cost, 2);
     }
+
+    const sub = root.querySelector<HTMLFormElement>("[data-subscribe]");
+    sub?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const out = sub.querySelector<HTMLElement>("[data-sub-msg]")!;
+      const data = { ...Object.fromEntries(new FormData(sub)), trade: sub.dataset.subscribe };
+      const r = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }).catch(() => null);
+      out.textContent = r?.ok ? "You're subscribed. Thanks!" : r?.status === 400 ? "Please check the email address." : "That didn't work. Please try again later.";
+      if (r?.ok) sub.reset();
+    });
 
     form.addEventListener("input", update);
     form.addEventListener("change", update);

@@ -26,7 +26,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
   <body>
-    {staging && <div class="staging">Preview site. Production rates are placeholders until field review, and checkout is not open yet.</div>}
+    {staging && <div class="staging">Preview site. Production rates are placeholders until field review, and checkout runs in test mode (no real payments).</div>}
     <header class="site-head">
       <div class="wrap">
         <a class="brand" href="/">
